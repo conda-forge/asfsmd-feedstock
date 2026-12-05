@@ -32,7 +32,6 @@ Performnces of this approach are quite poor but, in the specific case of
 Sentinel-1 products, the entire process results to be faster than downloading
 the entire ZIP archive and extracting only annotation files.
 
-
 Current build status
 ====================
 

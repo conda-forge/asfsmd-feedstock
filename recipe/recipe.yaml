@@ -1,28 +1,32 @@
-{% set name = "asfsmd" %}
-{% set version = "1.4.1" %}
+schema_version: 1
+
+context:
+  name: asfsmd
+  version: "1.4.1"
 
 package:
-  name: {{ name|lower }}
-  version: {{ version }}
+  name: ${{ name|lower }}
+  version: ${{ version }}
 
 source:
-  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
   sha256: c89798c25b888288c3ee9f367540d785fc4e1c68336d2ee8400bb14b5672e695
 
 build:
+  number: 3
   noarch: python
-  script: {{ PYTHON }} -m pip install . -vv
-  number: 2
-  entry_points:
-    - asfsmd = asfsmd.cli:main
+  script: ${{ PYTHON }} -m pip install . -vv
+  python:
+    entry_points:
+      - asfsmd = asfsmd.cli:main
 
 requirements:
   host:
-    - python {{ python_min }}
+    - python ${{ python_min }}.*
     - pip
     - setuptools
   run:
-    - python >={{ python_min }}
+    - python >=${{ python_min }}
     - fsspec
     - requests
     - aiohttp
@@ -31,19 +35,23 @@ requirements:
     - tqdm
     - argcomplete
 
-test:
-  imports:
-    - asfsmd
-  requires:
-    - pip
-    - python {{ python_min }}
-  commands:
-    - asfsmd -h
-    - pip check
+tests:
+  - python:
+      imports:
+        - asfsmd
+      pip_check: true
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
+  - requirements:
+      run:
+        - pip
+        - python ${{ python_min }}.*
+    script:
+      - asfsmd -h
 
 about:
-  home: https://github.com/avalentino/asfsmd
-  summary: 'ASF Sentinel-1 Metadata Download tool'
+  summary: ASF Sentinel-1 Metadata Download tool
   description: |
     Small Python tool (`asfsmd`) that allows to download XML files containing
     Sentinel-1 products metadata from the ASF archive.
@@ -55,8 +63,8 @@ about:
     The `asfsmd` tool is able to retrieve only the relatively samll annotation
     files (in XML format) without downloading the entire ZIP archive.
 
-    `asfsmd` exploits Python packages like `fsspec` or `httpio` for reading HTTP 
-    resources as random-access file-like objects. In order to do it the remote 
+    `asfsmd` exploits Python packages like `fsspec` or `httpio` for reading HTTP
+    resources as random-access file-like objects. In order to do it the remote
     server must support the `Range` header.
 
     This approach allows to open the ZIP archive remotely, inspects contents, and
@@ -66,9 +74,9 @@ about:
     Sentinel-1 products, the entire process results to be faster than downloading
     the entire ZIP archive and extracting only annotation files.
   license: MIT
-  license_family: MIT
   license_file: LICENSE
-  dev_url: https://github.com/avalentino/asfsmd
+  homepage: https://github.com/avalentino/asfsmd
+  repository: https://github.com/avalentino/asfsmd
 
 extra:
   recipe-maintainers:
